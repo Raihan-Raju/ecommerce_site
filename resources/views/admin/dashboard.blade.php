@@ -71,8 +71,12 @@
                         <tr class="border-bottom">
                             <td class="ps-4 py-4 fw-bold text-dark">#ORD-{{ str_pad($order->id, 5, '0', STR_PAD_LEFT) }}</td>
                             <td class="py-4">
-                                <div class="fw-semibold text-dark">{{ $order->user->name }}</div>
-                                <div class="small text-muted">{{ $order->user->email }}</div>
+                                <div class="fw-semibold text-dark">
+                                    {{ $order->customer_name ?? $order->user?->name ?? 'Guest Customer' }}
+                                </div>
+                                <div class="small text-muted">
+                                    {{ $order->customer_email ?? $order->user?->email ?? 'N/A' }}
+                                </div>
                             </td>
                             <td class="py-4 text-muted">{{ $order->created_at->format('M d, Y h:i A') }}</td>
                             <td class="py-4">

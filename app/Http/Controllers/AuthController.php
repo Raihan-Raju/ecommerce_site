@@ -4,58 +4,84 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\User;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 
 class AuthController extends Controller
 {
-    public function showLogin() {
+    public function showLogin()
+    {
         return view('auth.login');
     }
 
-    public function showRegister() {
+    public function showRegister()
+    {
         return view('auth.register');
     }
 
-    public function register(Request $request) {
-        $request->validate([
+    // Customer Registration
+    public function register(Request $request)
+    {
+        $validated = $request->validate([
             'name' => 'required|string|max:255',
-            'email' => 'required|email|unique:users,email',
-            'password' => 'required|min:6|confirmed'
+            'phone' => 'required|string|max:20|unique:users,phone',
+            'email' => 'nullable|email|max:191|unique:users,email',
+            'password' => 'required|string|min:6|confirmed',
         ]);
 
         $user = User::create([
-            'name' => $request->name,
-            'email' => $request->email,
-            'password' => Hash::make($request->password),
-            'role' => 'user'
+            'name' => $validated['name'],
+            'phone' => $validated['phone'],
+            'email' => $validated['email'] ?? null,
+            'password' => Hash::make($validated['password']),
+            'role' => 'user',
         ]);
 
         Auth::login($user);
-        return redirect('/')->with('success', 'Registration successful!');
+
+        $request->session()->regenerate();
+
+        return redirect()->intended('/')
+            ->with('success', 'Registration successful!');
     }
 
-    public function login(Request $request) {
+    // Mobile Number Login
+    public function login(Request $request)
+    {
         $credentials = $request->validate([
-            'email' => 'required|email',
-            'password' => 'required'
+            'phone' => 'required|string|max:20',
+            'password' => 'required|string',
         ]);
 
         if (Auth::attempt($credentials)) {
+
             $request->session()->regenerate();
+
             if (Auth::user()->role === 'admin') {
-                return redirect()->route('admin.dashboard')->with('success', 'Welcome Admin');
+                return redirect()->route('admin.dashboard')
+                    ->with('success', 'Welcome Admin!');
             }
-            return redirect('/')->with('success', 'Logged in successfully!');
+
+            return redirect()->intended('/')
+                ->with('success', 'Logged in successfully!');
         }
 
-        return back()->with('error', 'Invalid credentials.');
+        return back()
+            ->withErrors([
+                'phone' => 'Invalid mobile number or password.',
+            ])
+            ->onlyInput('phone');
     }
 
-    public function logout(Request $request) {
+    // Logout
+    public function logout(Request $request)
+    {
         Auth::logout();
+
         $request->session()->invalidate();
         $request->session()->regenerateToken();
-        return redirect('/')->with('success', 'Logged out successfully!');
+
+        return redirect('/')
+            ->with('success', 'Logged out successfully!');
     }
 }

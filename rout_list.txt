@@ -1,3 +1,19 @@
+https://github.com/rasheshshrimankar-alt/laravel1?utm_source=chatgpt.com
+
+user
+user@gmail.com
+"phone" => "01947250193"
+pass=> user123
+
+
+admin 
+raihan@gmail.com
+phone => "01516125589"
+01516125589
+
+
+for user pass info ===> php artisan tinker --execute="dump(App\Models\User::select('id','name','email','phone','role')->get()->toArray());"
+
 যেসব পেজের Route তৈরি আছে
 আপনার ওয়েবসাইট চালু রেখে নিচের লিংকগুলো সরাসরি ব্রাউজারে খুলুন।
 Customer Panel

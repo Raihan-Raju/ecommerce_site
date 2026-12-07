@@ -123,8 +123,13 @@ class AdminController extends Controller
     }
 
     // Orders
+    // public function viewOrders() {
+    //     $orders = Order::with('user')->latest()->get();
+    //     return view('admin.orders', compact('orders'));
+    // }
+
     public function viewOrders() {
-        $orders = Order::with('user')->latest()->get();
+        $orders = Order::with(['user', 'items.product'])->latest()->get();
         return view('admin.orders', compact('orders'));
     }
 
