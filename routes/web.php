@@ -1,0 +1,70 @@
+<?php
+
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\HomeController;
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\AdminController;
+use App\Http\Controllers\ProductController;
+use App\Http\Controllers\CartController;
+use App\Http\Controllers\OrderController;
+use App\Http\Controllers\LanguageController;
+use App\Http\Controllers\WishlistController;
+
+// Language Switcher
+Route::get('/lang/{locale}', [LanguageController::class, 'switchLang'])->name('lang.switch');
+
+// Public Routes
+Route::get('/', [ProductController::class, 'index'])->name('home');
+Route::get('/shop', [ProductController::class, 'shop'])->name('shop');
+Route::get('/product/{slug}', [ProductController::class, 'show'])->name('product.show');
+Route::view('/help', 'help')->name('help');
+
+// Auth Routes (Guest)
+Route::middleware('guest')->group(function () {
+    Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+    Route::post('/login', [AuthController::class, 'login']);
+    Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
+    Route::post('/register', [AuthController::class, 'register']);
+});
+
+// Auth Routes (Logged In)
+Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+
+// User Protected Routes
+Route::middleware(['user'])->group(function () {
+    // Cart
+    Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
+    Route::post('/cart/add', [CartController::class, 'add'])->name('cart.add');
+    Route::put('/cart/{id}', [CartController::class, 'update'])->name('cart.update');
+    Route::delete('/cart/{id}', [CartController::class, 'remove'])->name('cart.remove');
+
+    // Orders
+    Route::get('/checkout', [OrderController::class, 'checkout'])->name('checkout');
+    Route::post('/order/place', [OrderController::class, 'placeOrder'])->name('order.place');
+    Route::get('/my-orders', [OrderController::class, 'myOrders'])->name('orders.index');
+
+    // Wishlist
+    Route::get('/wishlist', [WishlistController::class, 'index'])->name('wishlist.index');
+    Route::post('/wishlist/add/{id}', [WishlistController::class, 'add'])->name('wishlist.add');
+    Route::delete('/wishlist/remove/{id}', [WishlistController::class, 'remove'])->name('wishlist.remove');
+});
+
+// Admin Protected Routes
+Route::middleware(['admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/dashboard', [AdminController::class, 'dashboard'])->name('dashboard');
+    
+    // Categories
+    Route::get('/categories', [AdminController::class, 'manageCategories'])->name('categories');
+    Route::post('/categories', [AdminController::class, 'storeCategory'])->name('categories.store');
+    Route::delete('/categories/{id}', [AdminController::class, 'deleteCategory'])->name('categories.destroy');
+
+    // Products
+    Route::get('/products', [AdminController::class, 'manageProducts'])->name('products');
+    Route::post('/products', [AdminController::class, 'storeProduct'])->name('products.store');
+    Route::put('/products/{id}', [AdminController::class, 'updateProduct'])->name('products.update');
+    Route::delete('/products/{id}', [AdminController::class, 'deleteProduct'])->name('products.destroy');
+
+    // Orders
+    Route::get('/orders', [AdminController::class, 'viewOrders'])->name('orders');
+    Route::put('/orders/{id}/status', [AdminController::class, 'updateOrderStatus'])->name('orders.status');
+});
