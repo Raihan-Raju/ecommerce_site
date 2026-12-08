@@ -1,0 +1,83 @@
+https://github.com/rasheshshrimankar-alt/laravel1?utm_source=chatgpt.com
+
+user
+user@gmail.com
+"phone" => "01947250193"
+pass=> user123
+
+
+admin 
+raihan@gmail.com
+phone => "01516125589"
+01516125589
+
+===============command===
+1. cd ecommerce_site
+2. composer install
+3. Copy-Item .env.example .env
+
+4. APP_NAME="Ecommerce Site"
+   APP_ENV=local
+   APP_KEY=
+   APP_DEBUG=true
+   APP_URL=http://127.0.0.1:8000
+   
+   DB_CONNECTION=mysql
+   DB_HOST=127.0.0.1
+   DB_PORT=3306
+   DB_DATABASE=ecommerce
+   DB_USERNAME=root
+   DB_PASSWORD=
+
+5. php artisan key:generate
+6. php artisan migrate
+7. php artisan storage:link
+
+npm install
+npm run build
+
+8. php artisan serve
+
+***For user pass info ===> php artisan tinker --execute="dump(App\Models\User::select('id','name','email','phone','role')->get()->toArray());"
+*** For New user create ==>php artisan tinker  
+
+App\Models\User::create([
+    'name' => 'New User',
+    'email' => 'newuser@gmail.com',
+    'phone' => '01712345678',
+    'password' => Illuminate\Support\Facades\Hash::make('YourStrongPassword'),
+    'role' => 'user'
+]); 
+ or 'role' => 'admin'
+
+ তৈরি হওয়া User চেক করো
+App\Models\User::select('id','name','email','phone','role')->get();
+
+=========================================================================================================
+http://127.0.0.1:8000/checkout
+Order History
+Route আছে
+
+http://127.0.0.1:8000/my-orders
+Shopping Cart
+Route আছে
+
+http://127.0.0.1:8000/cart
+Wishlist
+Route আছে
+
+http://127.0.0.1:8000/wishlist
+Admin Panel
+Admin DashboardRoute আছে
+
+http://127.0.0.1:8000/admin/dashboardProduct ManagementRoute আছে
+
+http://127.0.0.1:8000/admin/productsCategory ManagementRoute আছে
+
+http://127.0.0.1:8000/admin/categoriesOrder ManagementRoute আছে
+
+http://127.0.0.1:8000/admin/orders
+
+
+
+==========================================================

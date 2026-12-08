@@ -70,17 +70,22 @@
     <div class="d-flex justify-content-between align-items-center mb-4 pb-2">
         <h2 class="fw-bold m-0"><i class="fas fa-fire text-danger me-2"></i> Trending Electronics</h2>
     </div>
+    
     <div class="row g-4 mt-2">
         @foreach($products as $product)
-        <div class="col-md-3 col-sm-6">
-            <div class="card product-card h-100 position-relative border-0 shadow-sm rounded-4">
+        <div class="col-6 col-md-4 product-grid-item">
+            <div class="card product-card h-100 position-relative shadow-sm border-0 rounded-3">
+
                 @if($product->discount_percent > 0)
-                <div class="position-absolute top-0 start-0 p-3 z-1">
-                    <span class="badge bg-danger text-white px-2 py-1 rounded-pill fw-bold shadow-sm"><i class="fas fa-tag"></i> {{ $product->discount_percent }}% OFF</span>
-                </div>
+                    <div class="position-absolute top-0 start-0 p-2 z-1">
+                        <span class="badge bg-danger rounded-pill">
+                            {{ $product->discount_percent }}% OFF
+                        </span>
+                    </div>
                 @endif
+
                 <a href="{{ route('product.show', $product->slug) }}" class="text-decoration-none">
-                    <div class="product-img-wrapper bg-white py-4 rounded-top-4">
+                    <div class="product-img-wrapper bg-white">
                         @if($product->image)
                             <img src="{{ asset('storage/' . $product->image) }}" alt="{{ $product->name }}">
                         @else
@@ -88,26 +93,50 @@
                         @endif
                     </div>
                 </a>
-                <div class="card-body px-4 pb-4">
-                    <p class="text-muted small mb-1 fw-semibold text-uppercase letter-spacing-1">{{ $product->category->name }}</p>
-                    <a href="{{ route('product.show', $product->slug) }}" class="text-decoration-none text-dark">
-                        <h5 class="card-title fw-bold text-truncate mb-3">{{ $product->name }}</h5>
+
+                <div class="card-body p-3 d-flex flex-column">
+
+                    <p class="text-muted small mb-1">
+                        {{ $product->category->name ?? 'General' }}
+                    </p>
+
+                    <a href="{{ route('product.show', $product->slug) }}"
+                        class="text-decoration-none text-dark">
+                        <h6 class="fw-bold product-card-name mb-2">
+                            {{ $product->name }}
+                        </h6>
                     </a>
-                    <div class="d-flex justify-content-between align-items-center mt-auto">
-                        <div>
-                            @if($product->discount_price)
-                                <span class="fs-4 fw-bold text-danger">${{ number_format($product->discount_price, 2) }}</span>
-                                <span class="text-muted text-decoration-line-through ms-2 small">${{ number_format($product->price, 2) }}</span>
+
+                    <p class="product-card-description text-muted mb-2">
+                        {{ \Illuminate\Support\Str::limit(strip_tags($product->description ?? ''), 100) }}
+                    </p>
+
+                    <div class="mt-auto">
+                        <div class="product-card-price mb-2">
+                            @if($product->discount_price && $product->discount_price < $product->price)
+                                <div class="fw-bold text-danger">
+                                    ৳{{ number_format($product->discount_price, 2) }}
+                                </div>
+                                <div class="text-muted text-decoration-line-through small">
+                                    ৳{{ number_format($product->price, 2) }}
+                                </div>
                             @else
-                                <span class="fs-4 fw-bold text-primary">${{ number_format($product->price, 2) }}</span>
+                                <div class="fw-bold text-success">
+                                    ৳{{ number_format($product->price, 2) }}
+                                </div>
                             @endif
                         </div>
+
                         <form action="{{ route('cart.add') }}" method="POST">
                             @csrf
                             <input type="hidden" name="product_id" value="{{ $product->id }}">
                             <input type="hidden" name="quantity" value="1">
-                            <button type="submit" class="btn btn-light rounded-circle shadow-sm hover-primary-bg" style="width: 45px; height: 45px;" {{ $product->stock < 1 ? 'disabled' : '' }}>
-                                <i class="fas fa-cart-plus text-primary"></i>
+
+                            <button type="submit"
+                                class="btn btn-success w-100 rounded-pill product-add-cart"
+                                {{ $product->stock < 1 ? 'disabled' : '' }}>
+                                <i class="fas fa-shopping-cart me-1"></i>
+                                {{ $product->stock < 1 ? 'Out of Stock' : 'Add to Cart' }}
                             </button>
                         </form>
                     </div>
@@ -116,6 +145,7 @@
         </div>
         @endforeach
     </div>
+
     
     <!-- Pagination -->
     <div class="d-flex justify-content-center mt-5">

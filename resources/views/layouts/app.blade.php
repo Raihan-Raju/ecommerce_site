@@ -47,11 +47,19 @@
             </a>
 
             <!-- Mobile Menu Button -->
-            <button class="navbar-toggler" type="button"
+            <!-- <button class="navbar-toggler" type="button"   //08/12/2026
                 data-bs-toggle="collapse"
                 data-bs-target="#navbarNav">
 
                 <span class="navbar-toggler-icon"></span>
+            </button> -->
+            <button class="navbar-toggler border-0 shadow-none" type="button"
+                data-bs-toggle="offcanvas"
+                data-bs-target="#mobileMenuDrawer"
+                aria-controls="mobileMenuDrawer"
+                aria-label="Open Menu">
+
+                <i class="fas fa-bars fs-3 text-white"></i>
             </button>
 
             <div class="collapse navbar-collapse" id="navbarNav">
@@ -234,6 +242,95 @@
             </div>
         </div>
     </nav>
+     
+     <!-- Mobile Slide-in Menu -->
+    <div class="offcanvas offcanvas-start mobile-menu-drawer"
+        tabindex="-1"
+        id="mobileMenuDrawer"
+        aria-labelledby="mobileMenuLabel">
+
+        <div class="offcanvas-header border-bottom">
+            <h5 class="offcanvas-title fw-bold" id="mobileMenuLabel">
+                <i class="fas fa-bolt me-2"></i> Gada Electronics
+            </h5>
+
+            <button type="button" class="btn-close"
+                data-bs-dismiss="offcanvas"
+                aria-label="Close"></button>
+        </div>
+
+        <div class="offcanvas-body">
+
+            <div class="mobile-menu-links">
+
+                <a href="{{ route('home') }}" class="mobile-menu-link">
+                    <i class="fas fa-home"></i> Home
+                </a>
+
+                <a href="{{ route('shop') }}" class="mobile-menu-link">
+                    <i class="fas fa-store"></i> Shop
+                </a>
+
+                <a href="{{ route('cart.index') }}" class="mobile-menu-link">
+                    <i class="fas fa-shopping-cart"></i> Cart
+                    <span class="badge bg-danger ms-auto">{{ $cartCount }}</span>
+                </a>
+
+                <a href="{{ route('wishlist.index') }}" class="mobile-menu-link">
+                    <i class="fas fa-heart"></i> Wishlist
+                </a>
+
+                <a href="{{ route('help') }}" class="mobile-menu-link">
+                    <i class="fas fa-headset"></i> Help Center
+                </a>
+
+                <a href="{{ route('orders.track') }}" class="mobile-menu-link">
+                    <i class="fas fa-shipping-fast"></i> Track Your Order
+                </a>
+
+                <button type="button" id="mobileLocationBtn"
+                    class="mobile-menu-link w-100 border-0 bg-transparent text-start">
+
+                    <i class="fas fa-map-marker-alt"></i>
+                    <span id="mobileLocationDisplay">Set Location</span>
+                </button>
+
+                <hr>
+
+                @guest
+                    <a href="{{ route('login') }}" class="mobile-menu-link">
+                        <i class="fas fa-sign-in-alt"></i> Login
+                    </a>
+
+                    <a href="{{ route('register') }}" class="mobile-menu-link">
+                        <i class="fas fa-user-plus"></i> Register
+                    </a>
+                @else
+
+                    @if(Auth::user()->role === 'admin')
+                        <a href="{{ route('admin.dashboard') }}" class="mobile-menu-link">
+                            <i class="fas fa-user-shield"></i> Admin Panel
+                        </a>
+                    @endif
+
+                    <a href="{{ route('orders.index') }}" class="mobile-menu-link">
+                        <i class="fas fa-box"></i> My Orders
+                    </a>
+
+                    <form action="{{ route('logout') }}" method="POST">
+                        @csrf
+
+                        <button type="submit"
+                            class="mobile-menu-link w-100 border-0 bg-transparent text-start text-danger">
+
+                            <i class="fas fa-sign-out-alt"></i> Logout
+                        </button>
+                    </form>
+                @endguest
+
+            </div>
+        </div>
+    </div>
 
     <!-- Flash Messages -->
     <div class="container mt-3">
@@ -384,103 +481,137 @@
     <!-- Bootstrap 5 JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 
+    
     <!-- Global Location Script -->
     <script>
-        document.addEventListener('DOMContentLoaded', function() {
+        document.addEventListener('DOMContentLoaded', function () {
 
-            const locBtn = document.getElementById('navLocationBtn');
+            const buttons = [
+                {
+                    button: document.getElementById('navLocationBtn'),
+                    display: document.getElementById('navLocationDisplay')
+                },
+                {
+                    button: document.getElementById('mobileLocationBtn'),
+                    display: document.getElementById('mobileLocationDisplay')
+                }
+            ].filter(item => item.button && item.display);
 
-            if(locBtn) {
+            function updateLocationText(text) {
+                buttons.forEach(item => {
+                    item.display.innerText = text;
+                });
+            }
 
-                locBtn.addEventListener('click', function() {
+            function updateIcons(className) {
+                buttons.forEach(item => {
+                    const icon = item.button.querySelector('i');
+                    if (icon) icon.className = className;
+                });
+            }
 
-                    const display = document.getElementById('navLocationDisplay');
-                    const icon = this.querySelector('i');
+            buttons.forEach(item => {
+
+                item.button.addEventListener('click', function () {
 
                     if (!navigator.geolocation) {
-                        display.innerText = 'Not supported';
+                        updateLocationText('Not supported');
                         return;
                     }
 
-                    display.innerText = 'Locating...';
-                    icon.className = 'fas fa-spinner fa-spin ms-1 me-1';
-                    this.disabled = true;
+                    updateLocationText('Locating...');
+                    updateIcons('fas fa-spinner fa-spin me-1');
 
-                    navigator.geolocation.getCurrentPosition((position) => {
+                    buttons.forEach(item => item.button.disabled = true);
 
-                        const latitude = position.coords.latitude;
-                        const longitude = position.coords.longitude;
+                    navigator.geolocation.getCurrentPosition(
+                        async function (position) {
 
-                        // Show the map in modal
-                        const mapIframe = document.getElementById('mapIframe');
+                            const latitude = position.coords.latitude;
+                            const longitude = position.coords.longitude;
 
-                        mapIframe.src = `https://maps.google.com/maps?q=${latitude},${longitude}&z=15&output=embed`;
+                            const mapIframe = document.getElementById('mapIframe');
 
-                        const mapModal = new bootstrap.Modal(
-                            document.getElementById('locationMapModal')
-                        );
+                            mapIframe.src =
+                                `https://maps.google.com/maps?q=${latitude},${longitude}&z=15&output=embed`;
 
-                        mapModal.show();
+                            const mapModal = new bootstrap.Modal(
+                                document.getElementById('locationMapModal')
+                            );
 
-                        // Reset text
-                        document.getElementById('mapAddressText').innerHTML =
-                            '<i class="fas fa-spinner fa-spin me-1"></i> Loading address details...';
+                            mapModal.show();
 
-                        fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}`)
+                            const addressText =
+                                document.getElementById('mapAddressText');
 
-                            .then(response => response.json())
+                            addressText.innerHTML =
+                                '<i class="fas fa-spinner fa-spin me-1"></i> Loading address details...';
 
-                            .then(data => {
+                            try {
+                                const response = await fetch(
+                                    `https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}`
+                                );
 
-                                const city = data.address.city ||
-                                    data.address.town ||
-                                    data.address.village ||
-                                    data.address.county;
-
-                                const fullAddress = data.display_name;
-
-                                if(city) {
-                                    display.innerText = city;
-                                } else if (data.display_name) {
-                                    display.innerText = data.display_name.split(',')[0];
-                                } else {
-                                    throw new Error('Not found');
+                                if (!response.ok) {
+                                    throw new Error('Address request failed');
                                 }
 
-                                icon.className = 'fas fa-map-marker-alt text-warning me-1';
+                                const data = await response.json();
 
-                                // Update modal text
-                                document.getElementById('mapAddressText').innerHTML =
-                                    `<i class="fas fa-check-circle text-success me-1"></i> ${fullAddress}`;
+                                const address = data.address || {};
 
-                            })
+                                const city = address.city ||
+                                    address.town ||
+                                    address.village ||
+                                    address.county;
 
-                            .catch(err => {
+                                if (city) {
+                                    updateLocationText(city);
+                                } else if (data.display_name) {
+                                    updateLocationText(
+                                        data.display_name.split(',')[0]
+                                    );
+                                } else {
+                                    updateLocationText('Unknown');
+                                }
 
-                                display.innerText = 'Unknown';
-                                icon.className = 'fas fa-exclamation-triangle me-1';
+                                updateIcons(
+                                    'fas fa-map-marker-alt text-success me-1'
+                                );
 
-                                document.getElementById('mapAddressText').innerHTML =
+                                addressText.textContent =
+                                    data.display_name || 'Address details unavailable.';
+
+                            } catch (error) {
+
+                                updateLocationText('Unknown');
+                                updateIcons(
+                                    'fas fa-exclamation-triangle text-warning me-1'
+                                );
+
+                                addressText.textContent =
                                     'Address details could not be loaded.';
 
-                            })
+                            } finally {
+                                buttons.forEach(item => item.button.disabled = false);
+                            }
+                        },
 
-                            .finally(() => {
-                                this.disabled = false;
-                            });
+                        function () {
 
-                    }, (error) => {
+                            updateLocationText('Location Denied');
+                            updateIcons(
+                                'fas fa-times text-danger me-1'
+                            );
 
-                        display.innerText = 'Location Denied';
-                        icon.className = 'fas fa-times text-danger me-1';
-                        this.disabled = false;
-
-                    });
-
+                            buttons.forEach(item => item.button.disabled = false);
+                        }
+                    );
                 });
-            }
+            });
         });
     </script>
+
 
 </body>
 </html>
