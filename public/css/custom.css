@@ -445,7 +445,7 @@ footer a:hover {
     color: #146c43;
 }
 
-@media (min-width: 992px) {
+@media (min-width: 1200px) {
     .navbar-toggler {
         display: none;
     }
@@ -467,7 +467,9 @@ footer a:hover {
     color: #212529;
     /* box-shadow: 0 4px 12px rgba(25, 135, 84, 0.3); */
     /* box-shadow: 0 6px 20px rgba(25, 135, 84, 0.65); */
-    box-shadow: 0 8px 25px rgba(25, 135, 84, 0.8);
+    /* box-shadow: 0 8px 25px rgba(10, 68, 41, 0.8); */
+    box-shadow: 0 8px 25px rgba(3, 108, 247, 0.938);
+
     transform: translateY(-2px);
 }
 
@@ -481,3 +483,16 @@ footer a:hover {
     opacity: 0.6;
     cursor: not-allowed;
 }
+
+
+/* Desktop Navbar Button Green Shadow Hover */
+@media (min-width: 1200px) {
+    #navLocationBtn:hover,
+    .navbar-custom a[title="Help Center"]:hover,
+    .navbar-custom a[title="Track Your Order"]:hover{
+        box-shadow: 0 6px 20px #c21221;
+        transition: box-shadow 0.3s ease;
+    }
+}
+
+

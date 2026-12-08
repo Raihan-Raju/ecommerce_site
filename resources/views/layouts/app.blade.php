@@ -26,7 +26,8 @@
     @endphp
 
     <!-- Navbar -->
-    <nav class="navbar navbar-expand-lg navbar-dark navbar-custom sticky-top">
+    <!-- <nav class="navbar navbar-expand-lg navbar-dark navbar-custom sticky-top"> -->
+    <nav class="navbar navbar-expand-xl navbar-dark navbar-custom sticky-top">
         <div class="container">
 
             <!-- Brand -->
@@ -36,7 +37,7 @@
 
             <!-- Mobile Cart Icon: Hamburger-এর বাম পাশে -->
             <a href="{{ route('cart.index') }}"
-                class="nav-link position-relative d-lg-none ms-auto me-3 text-white"
+                class="nav-link position-relative d-xl-none ms-auto me-3 text-white"
                 title="Shopping Cart">
 
                 <i class="fas fa-shopping-cart fs-4"></i>
@@ -84,13 +85,13 @@
                             <span id="navLocationDisplay">Set Location</span>
                         </button>
 
-                        <a href="{{ route('wishlist.index') }}"
+                        <!-- <a href="{{ route('wishlist.index') }}"
                             class="btn btn-sm btn-outline-danger rounded-pill px-3 ms-2 text-white"
                             style="border-width: 2px;"
                             title="Wishlist">
 
                             <i class="fas fa-heart"></i>
-                        </a>
+                        </a> -->
 
                         <a href="{{ route('help') }}"
                             class="btn btn-sm btn-outline-info rounded-pill px-3 ms-2 text-white"
@@ -114,7 +115,7 @@
                 <ul class="navbar-nav align-items-center">
 
                     <!-- Desktop Cart Icon -->
-                    <li class="nav-item ms-2 me-2 d-none d-lg-block">
+                    <li class="nav-item ms-2 me-2 d-none d-xl-block">
 
                         <a class="nav-link position-relative d-inline-flex align-items-center"
                             href="{{ route('cart.index') }}"
@@ -276,9 +277,6 @@
                     <span class="badge bg-danger ms-auto">{{ $cartCount }}</span>
                 </a>
 
-                <a href="{{ route('wishlist.index') }}" class="mobile-menu-link">
-                    <i class="fas fa-heart"></i> Wishlist
-                </a>
 
                 <a href="{{ route('help') }}" class="mobile-menu-link">
                     <i class="fas fa-headset"></i> Help Center
