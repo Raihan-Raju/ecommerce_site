@@ -9,9 +9,33 @@ use App\Models\Order;
 use App\Models\User;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Storage;
+use HTMLPurifier;
+use HTMLPurifier_Config;
 
 class AdminController extends Controller
-{
+{  
+    private function sanitizeDescription($html)
+    {
+        $config = HTMLPurifier_Config::createDefault();
+
+        $config->set('HTML.Allowed', 'p,br,strong,b,em,i,u,s,h1,h2,h3,h4,ul,ol,li,a[href|target|rel],blockquote,span[style],div[style]');
+        $config->set('CSS.AllowedProperties', [
+            'text-align',
+            'color',
+            'background-color',
+            'font-weight',
+            'font-style',
+            'text-decoration'
+        ]);
+
+        $config->set('HTML.TargetBlank', true);
+        $config->set('URI.SafeIframeRegexp', null);
+
+        $purifier = new \HTMLPurifier($config);
+
+        return $purifier->purify($html);
+    }
+
     public function dashboard() {
         $totalOrders = Order::count();
         $totalUsers = User::count();
@@ -48,20 +72,32 @@ class AdminController extends Controller
         return view('admin.products', compact('products', 'categories'));
     }
 
-    public function storeProduct(Request $request) {
-        $request->validate([
+    public function storeProduct(Request $request) 
+    {
+       $request->validate([
             'name' => 'required|string|max:255',
             'category_id' => 'required|exists:categories,id',
             'description' => 'required|string',
             'price' => 'required|numeric',
             'discount_price' => 'nullable|numeric|lt:price',
             'stock' => 'required|integer',
-            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048'
-        ]);
+            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
+            'gallery_images' => 'nullable|array|max:8',
+            'gallery_images.*' => 'image|mimes:jpeg,png,jpg,gif|max:2048',
+            'youtube_url' => 'nullable|url|max:500'
+        ]); 
 
         $imagePath = null;
         if ($request->hasFile('image')) {
             $imagePath = $request->file('image')->store('uploads/products', 'public');
+        }
+
+        $galleryImages = [];
+
+        if ($request->hasFile('gallery_images')) {
+            foreach ($request->file('gallery_images') as $galleryImage) {
+                $galleryImages[] = $galleryImage->store('uploads/products/gallery', 'public');
+            }
         }
 
         Product::create([
@@ -69,10 +105,12 @@ class AdminController extends Controller
             'slug' => Str::slug($request->name),
             'sku' => 'SKU-' . strtoupper(Str::random(10)),
             'category_id' => $request->category_id,
-            'description' => $request->description,
+            'description' => $this->sanitizeDescription($request->description),
             'price' => $request->price,
             'discount_price' => $request->discount_price,
             'image' => $imagePath,
+            'gallery_images' => $galleryImages,
+            'youtube_url' => $request->youtube_url,
             'stock' => $request->stock,
             'status' => true
         ]);
@@ -90,7 +128,10 @@ class AdminController extends Controller
             'price' => 'required|numeric',
             'discount_price' => 'nullable|numeric|lt:price',
             'stock' => 'required|integer',
-            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048'
+            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
+            'gallery_images' => 'nullable|array|max:8',
+            'gallery_images.*' => 'image|mimes:jpeg,png,jpg,gif|max:2048',
+            'youtube_url' => 'nullable|url|max:500'
         ]);
 
         if ($request->hasFile('image')) {
@@ -100,10 +141,23 @@ class AdminController extends Controller
             $product->image = $request->file('image')->store('uploads/products', 'public');
         }
 
+        if ($request->hasFile('gallery_images')) 
+        {
+            $galleryImages = $product->gallery_images ?? [];
+
+            foreach ($request->file('gallery_images') as $galleryImage) {
+                $galleryImages[] = $galleryImage->store('uploads/products/gallery', 'public');
+            }
+
+            $product->gallery_images = $galleryImages;
+        }
+
+        $product->youtube_url = $request->youtube_url;
+
         $product->name = $request->name;
         $product->slug = Str::slug($request->name);
         $product->category_id = $request->category_id;
-        $product->description = $request->description;
+        $product->description = $this->sanitizeDescription($request->description);
         $product->price = $request->price;
         $product->discount_price = $request->discount_price;
         $product->stock = $request->stock;
@@ -113,12 +167,26 @@ class AdminController extends Controller
         return redirect()->back()->with('success', 'Product updated successfully.');
     }
 
-    public function deleteProduct($id) {
+    public function deleteProduct($id) 
+    {
         $product = Product::findOrFail($id);
-        if ($product->image) {
+
+        // Delete Main Image
+        if ($product->image && Storage::disk('public')->exists($product->image)) {
             Storage::disk('public')->delete($product->image);
         }
+
+        // Delete Gallery Images
+        if (!empty($product->gallery_images)) {
+            foreach ($product->gallery_images as $galleryImage) {
+                if (Storage::disk('public')->exists($galleryImage)) {
+                    Storage::disk('public')->delete($galleryImage);
+                }
+            }
+        }
+
         $product->delete();
+
         return redirect()->back()->with('success', 'Product deleted.');
     }
 

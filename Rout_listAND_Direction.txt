@@ -28,6 +28,9 @@ phone => "01516125589"
    DB_DATABASE=ecommerce
    DB_USERNAME=root
    DB_PASSWORD=
+ 
+
+make sure path == cd C:\wamp64\www\raihan_raju_parsonal\my_project_git_files\ecommerce_site
 
 5. php artisan key:generate
 6. php artisan migrate
@@ -37,6 +40,8 @@ npm install
 npm run build
 
 8. php artisan serve
+
+9. composer require ezyang/htmlpurifier    (eitao lagte pare jodi description thik na kaj kore).
 
 ***For user pass info ===> php artisan tinker --execute="dump(App\Models\User::select('id','name','email','phone','role')->get()->toArray());"
 *** For New user create ==>php artisan tinker  

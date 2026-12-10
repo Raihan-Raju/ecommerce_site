@@ -1,6 +1,39 @@
 @extends('layouts.admin')
 
 @section('content')
+
+<link href="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.snow.css" rel="stylesheet">
+
+<style>
+    .description-editor {
+        background: #fff;
+        min-height: 220px;
+    }
+
+   .description-editor.ql-container {
+    height: 250px;
+    }
+
+    .description-editor .ql-editor {
+        height: 100%;
+        min-height: 180px;
+        max-height: 250px;
+        overflow-y: auto;
+        overflow-x: hidden;
+        font-size: 15px;
+        line-height: 1.7;
+    }
+
+    .description-editor .ql-toolbar {
+        border-radius: 8px 8px 0 0;
+        background: #f8f9fa;
+    }
+
+    .description-editor .ql-container {
+        border-radius: 0 0 8px 8px;
+    }
+</style>
+
 <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-4 border-bottom">
     <h1 class="h2 fw-bold"><i class="fas fa-box-open me-2 text-primary"></i>Manage Products</h1>
     <button class="btn btn-primary rounded-pill shadow-sm px-4 fw-bold" data-bs-toggle="modal" data-bs-target="#addProductModal"><i class="fas fa-plus me-2"></i>Add Product</button>
@@ -95,8 +128,13 @@
                                                 </div>
                                                 <div class="col-12">
                                                     <label class="form-label text-muted fw-semibold">Long Description <span class="text-danger">*</span></label>
-                                                    <textarea name="description" class="form-control bg-light border-0 shadow-sm" rows="4" required style="resize: none;">{{ $product->description }}</textarea>
+                                                    <div class="description-editor"
+                                                        data-editor-id="edit-description-{{ $product->id }}"
+                                                        data-content="{{ e($product->description) }}">
+                                                    </div>
+                                                    <textarea name="description" class="description-editor-input d-none">{{ $product->description }}</textarea>
                                                 </div>
+
                                                 <div class="col-12">
                                                     <label class="form-label text-muted fw-semibold">Update Image (Optional)</label>
                                                     <input type="file" name="image" class="form-control bg-light border-0 shadow-sm" accept="image/jpeg, image/png, image/jpg, image/gif">
@@ -104,6 +142,23 @@
                                                         <div class="mt-2 text-muted small">Current image exists. Uploading a new one will replace it.</div>
                                                     @endif
                                                 </div>
+
+                                                <div class="col-12">
+                                                    <label class="form-label text-muted fw-semibold">Gallery Images (Optional - Maximum 8)</label>
+                                                    <input type="file" name="gallery_images[]" class="form-control bg-light border-0 shadow-sm" accept="image/jpeg, image/png, image/jpg, image/gif" multiple>
+
+                                                    @if(!empty($product->gallery_images))
+                                                        <div class="mt-2 text-muted small">
+                                                            {{ count($product->gallery_images) }} gallery image(s) currently saved. New images will be added to existing images.
+                                                        </div>
+                                                    @endif
+                                                </div>
+
+                                                <div class="col-12">
+                                                    <label class="form-label text-muted fw-semibold">YouTube Video URL (Optional)</label>
+                                                    <input type="url" name="youtube_url" class="form-control bg-light border-0 shadow-sm" value="{{ $product->youtube_url }}" placeholder="https://www.youtube.com/watch?v=...">
+                                                </div>
+                                                
                                             </div>
                                         </div>
                                         <div class="modal-footer border-top bg-light p-4">
@@ -170,17 +225,32 @@
                             <input type="number" name="stock" class="form-control bg-light border-0 py-2 shadow-sm @error('stock') is-invalid @enderror" value="{{ old('stock') }}" required min="0">
                             @error('stock')<div class="invalid-feedback">{{ $message }}</div>@enderror
                         </div>
+
                         <div class="col-12">
                             <label class="form-label text-muted fw-semibold">Long Description <span class="text-danger">*</span></label>
-                            <textarea name="description" class="form-control bg-light border-0 shadow-sm @error('description') is-invalid @enderror" rows="4" required style="resize: none;">{{ old('description') }}</textarea>
-                            @error('description')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                            <div class="description-editor" data-editor-id="create-description"></div>
+                            <textarea name="description" class="description-editor-input d-none">{{ old('description') }}</textarea>
+                            @error('description')<div class="text-danger small mt-1">{{ $message }}</div>@enderror
                         </div>
+
                         <div class="col-12">
                             <label class="form-label text-muted fw-semibold">Product Image (Optional)</label>
                             <input type="file" name="image" class="form-control bg-light border-0 shadow-sm @error('image') is-invalid @enderror" accept="image/jpeg, image/png, image/jpg, image/gif">
                             @error('image')<div class="invalid-feedback">{{ $message }}</div>@enderror
                             <div class="form-text mt-2">Recommended format: PNG or JPG (Max 2MB). Ideal size: 800x800 px.</div>
                         </div>
+
+                        <div class="col-12">
+                            <label class="form-label text-muted fw-semibold">Gallery Images (Maximum 8)</label>
+                            <input type="file" name="gallery_images[]" class="form-control bg-light border-0 shadow-sm" accept="image/jpeg, image/png, image/jpg, image/gif" multiple>
+                            <div class="form-text mt-2">Select up to 8 additional product images. Maximum 2MB each.</div>
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label text-muted fw-semibold">YouTube Video URL (Optional)</label>
+                            <input type="url" name="youtube_url" class="form-control bg-light border-0 shadow-sm" placeholder="https://www.youtube.com/watch?v=...">
+                        </div>
+
                     </div>
                 </div>
                 <div class="modal-footer border-top bg-light p-4">
@@ -191,4 +261,55 @@
         </div>
     </div>
 </div>
+
+<script src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js"></script>
+
+<script>
+document.querySelectorAll('.modal').forEach(function (modal) {
+
+    modal.addEventListener('shown.bs.modal', function () {
+
+        modal.querySelectorAll('.description-editor').forEach(function (element) {
+
+            // Editor আগে থেকেই তৈরি থাকলে আবার তৈরি করবে না
+            if (element.querySelector('.ql-editor')) return;
+
+            const form = element.closest('form');
+
+            const textarea = element.parentElement.querySelector(
+                '.description-editor-input'
+            );
+
+            if (!form || !textarea || typeof Quill === 'undefined') return;
+
+            const quill = new Quill(element, {
+                theme: 'snow',
+                placeholder: 'Write your product description...',
+                modules: {
+                    toolbar: [
+                        [{ header: [1, 2, 3, false] }],
+                        ['bold', 'italic', 'underline', 'strike'],
+                        [{ list: 'ordered' }, { list: 'bullet' }],
+                        [{ align: [] }],
+                        ['link', 'blockquote'],
+                        ['clean']
+                    ]
+                }
+            });
+
+            if (textarea.value.trim()) {
+                quill.clipboard.dangerouslyPasteHTML(textarea.value);
+            }
+
+            form.addEventListener('submit', function () {
+                textarea.value = quill.root.innerHTML;
+            });
+
+            element.dataset.initialized = 'true';
+        });
+
+    });
+
+});
+</script>
 @endsection
