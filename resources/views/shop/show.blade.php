@@ -221,36 +221,112 @@
     </section>
      <!-- Description and Video Section --> 
 
+    
     @if($relatedProducts->count() > 0)
-    <div class="mt-5 pt-4 border-top border-light">
-        <h3 class="fw-bold mb-4"><i class="fas fa-link text-primary me-2"></i> Related Products</h3>
-        <div class="row g-4">
-            @foreach($relatedProducts as $related)
-            <div class="col-md-3 col-sm-6">
-                <div class="card product-card h-100 position-relative border-0 shadow-sm rounded-4">
-                    <a href="{{ route('product.show', $related->slug) }}" class="text-decoration-none">
-                        <div class="product-img-wrapper bg-white py-4">
-                            @if($related->image)
-                                <img src="{{ asset('storage/' . $related->image) }}" alt="{{ $related->name }}">
-                            @else
-                                <img src="https://via.placeholder.com/300x300?text=No+Image" alt="{{ $related->name }}">
-                            @endif
-                        </div>
-                    </a>
-                    <div class="card-body px-4 pb-4">
-                        <a href="{{ route('product.show', $related->slug) }}" class="text-decoration-none text-dark">
-                            <h5 class="card-title fw-bold text-truncate mb-3">{{ $related->name }}</h5>
-                        </a>
-                        <div class="d-flex justify-content-between align-items-center mt-auto">
-                            <span class="fs-5 fw-bold text-primary">${{ number_format($related->price, 2) }}</span>
-                        </div>
-                    </div>
+        <section class="related-products-section mt-5 pt-4">
+
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h3 class="fw-bold mb-1">
+                        <i class="fas fa-link text-primary me-2"></i>
+                        Related Products
+                    </h3>
+                    <p class="text-muted mb-0 small">
+                        You may also like these products
+                    </p>
                 </div>
             </div>
-            @endforeach
-        </div>
-    </div>
+
+            <div class="row g-4">
+
+                @foreach($relatedProducts as $related)
+
+                    <div class="col-6 col-md-4 col-lg-3">
+
+                        <div class="card product-card h-100 border-0 shadow-sm rounded-4 overflow-hidden">
+
+                            <a href="{{ route('product.show', $related->slug) }}"
+                                class="text-decoration-none">
+
+                                <div class="product-img-wrapper bg-white p-3"
+                                    style="height: 220px; display:flex; align-items:center; justify-content:center;">
+
+                                    @if($related->image)
+                                        <img
+                                            src="{{ asset('storage/' . $related->image) }}"
+                                            alt="{{ $related->name }}"
+                                            loading="lazy"
+                                            style="max-width:100%; max-height:100%; object-fit:contain;">
+                                    @else
+                                        <img
+                                            src="https://via.placeholder.com/300x300?text=No+Image"
+                                            alt="{{ $related->name }}"
+                                            style="max-width:100%; max-height:100%; object-fit:contain;">
+                                    @endif
+
+                                </div>
+
+                            </a>
+
+                            <div class="card-body p-3 d-flex flex-column">
+
+                                <a href="{{ route('product.show', $related->slug) }}"
+                                    class="text-decoration-none text-dark">
+
+                                    <h6 class="fw-bold mb-3"
+                                        style="min-height:42px;">
+                                        {{ $related->name }}
+                                    </h6>
+
+                                </a>
+
+                                <div class="mt-auto">
+
+                                    <div class="d-flex align-items-center flex-wrap gap-2">
+
+                                        @if($related->discount_price && $related->discount_price < $related->price)
+
+                                            <span class="fw-bold text-primary fs-5">
+                                                ${{ number_format($related->discount_price, 2) }}
+                                            </span>
+
+                                            <del class="text-muted small">
+                                                ${{ number_format($related->price, 2) }}
+                                            </del>
+
+                                        @else
+
+                                            <span class="fw-bold text-primary fs-5">
+                                                ${{ number_format($related->price, 2) }}
+                                            </span>
+
+                                        @endif
+
+                                    </div>
+
+                                    <a href="{{ route('product.show', $related->slug) }}"
+                                        class="btn btn-outline-primary btn-sm w-100 rounded-pill mt-3">
+
+                                        View Product
+                                        <i class="fas fa-arrow-right ms-1"></i>
+
+                                    </a>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                @endforeach
+
+            </div>
+
+        </section>
     @endif
+
 </div>
 
 {{-- Product Image Zoom Modal --}}

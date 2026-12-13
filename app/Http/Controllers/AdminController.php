@@ -118,9 +118,11 @@ class AdminController extends Controller
         return redirect()->back()->with('success', 'Product added.');
     }
 
-    public function updateProduct(Request $request, $id) {
+    public function updateProduct(Request $request, $id)
+    {
         $product = Product::findOrFail($id);
 
+        // Validate product information and uploaded files
         $request->validate([
             'name' => 'required|string|max:255',
             'category_id' => 'required|exists:categories,id',
@@ -129,31 +131,83 @@ class AdminController extends Controller
             'discount_price' => 'nullable|numeric|lt:price',
             'stock' => 'required|integer',
             'image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
-            'gallery_images' => 'nullable|array|max:8',
+
+            'remove_gallery_images' => 'nullable|array',
+            'remove_gallery_images.*' => 'required|string',
+
+            'gallery_images' => 'nullable|array',
             'gallery_images.*' => 'image|mimes:jpeg,png,jpg,gif|max:2048',
+
             'youtube_url' => 'nullable|url|max:500'
         ]);
 
+        // Get existing gallery images
+        $galleryImages = $product->gallery_images ?? [];
+
+        // Identify images selected for removal
+        $requestedRemovals = $request->input('remove_gallery_images', []);
+
+        // Only allow removal of images belonging to this product
+        $removeImages = array_values(
+            array_intersect($galleryImages, $requestedRemovals)
+        );
+
+        // Keep images that were not selected for removal
+        $remainingImages = array_values(
+            array_diff($galleryImages, $removeImages)
+        );
+
+        // Get newly uploaded gallery images
+        $newGalleryFiles = $request->file('gallery_images', []);
+
+        // Check total gallery image limit
+        $newImageCount = is_array($newGalleryFiles)
+            ? count($newGalleryFiles)
+            : 0;
+
+        if (count($remainingImages) + $newImageCount > 8) {
+            return redirect()->back()
+                ->withErrors([
+                    'gallery_images' => 'Maximum 8 gallery images are allowed. Please remove some existing images or upload fewer new images.'
+                ])
+                ->withInput();
+        }
+
+        // Update Main Product Image
         if ($request->hasFile('image')) {
+
+            $newMainImage = $request->file('image')
+                ->store('uploads/products', 'public');
+
             if ($product->image && Storage::disk('public')->exists($product->image)) {
                 Storage::disk('public')->delete($product->image);
             }
-            $product->image = $request->file('image')->store('uploads/products', 'public');
+
+            $product->image = $newMainImage;
         }
 
-        if ($request->hasFile('gallery_images')) 
-        {
-            $galleryImages = $product->gallery_images ?? [];
+        // Delete selected old gallery images
+        foreach ($removeImages as $removeImage) {
 
-            foreach ($request->file('gallery_images') as $galleryImage) {
-                $galleryImages[] = $galleryImage->store('uploads/products/gallery', 'public');
+            if (Storage::disk('public')->exists($removeImage)) {
+                Storage::disk('public')->delete($removeImage);
             }
-
-            $product->gallery_images = $galleryImages;
         }
 
-        $product->youtube_url = $request->youtube_url;
+        // Add newly uploaded gallery images
+        foreach ($newGalleryFiles as $galleryImage) {
 
+            $remainingImages[] = $galleryImage->store(
+                'uploads/products/gallery',
+                'public'
+            );
+        }
+
+        // Save updated gallery
+        $product->gallery_images = $remainingImages;
+
+        // Update remaining product information
+        $product->youtube_url = $request->youtube_url;
         $product->name = $request->name;
         $product->slug = Str::slug($request->name);
         $product->category_id = $request->category_id;
@@ -161,7 +215,7 @@ class AdminController extends Controller
         $product->price = $request->price;
         $product->discount_price = $request->discount_price;
         $product->stock = $request->stock;
-        
+
         $product->save();
 
         return redirect()->back()->with('success', 'Product updated successfully.');
