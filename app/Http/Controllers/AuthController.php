@@ -6,6 +6,8 @@ use Illuminate\Http\Request;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Str;
 
 class AuthController extends Controller
 {
@@ -71,6 +73,74 @@ class AuthController extends Controller
                 'phone' => 'Invalid mobile number or password.',
             ])
             ->onlyInput('phone');
+    }
+
+    // Show Forgot Password Form
+    public function showForgotPassword()
+    {
+        return view('auth.forgot-password');
+    }
+
+    // Send Password Reset Link
+    public function sendResetLink(Request $request)
+    {
+        $request->validate([
+            'email' => 'required|email|max:191|exists:users,email',
+        ]);
+
+        $status = Password::sendResetLink(
+            $request->only('email')
+        );
+
+        if ($status === Password::RESET_LINK_SENT) {
+            return back()->with('success', __($status));
+        }
+
+        return back()->withErrors([
+            'email' => __($status),
+        ]);
+    }
+
+    // Show Reset Password Form
+    public function showResetPassword(Request $request, $token)
+    {
+        return view('auth.reset-password', [
+            'token' => $token,
+            'email' => $request->email,
+        ]);
+    }
+
+    // Reset Password
+    public function resetPassword(Request $request)
+    {
+        $request->validate([
+            'token' => 'required',
+            'email' => 'required|email|max:191',
+            'password' => 'required|string|min:6|confirmed',
+        ]);
+
+        $status = Password::reset(
+            $request->only(
+                'email',
+                'password',
+                'password_confirmation',
+                'token'
+            ),
+            function ($user, $password) {
+                $user->password = Hash::make($password);
+                $user->setRememberToken(Str::random(60));
+                $user->save();
+            }
+        );
+
+        if ($status === Password::PASSWORD_RESET) {
+            return redirect()->route('login')
+                ->with('success', 'Password reset successfully. Please login with your new password.');
+        }
+
+        return back()->withErrors([
+            'email' => __($status),
+        ]);
     }
 
     // Logout

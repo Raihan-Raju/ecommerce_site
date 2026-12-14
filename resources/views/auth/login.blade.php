@@ -68,6 +68,13 @@
                             @enderror
                         </div>
 
+                        <div class="text-end mb-3">
+                            <a href="{{ route('password.request') }}"
+                               class="text-primary text-decoration-none fw-semibold small">
+                                Forgot Password?
+                            </a>
+                        </div>
+
                         <button type="submit"
                                 class="btn btn-gradient w-100 btn-lg mb-3 shadow-sm login-btn">
                             Sign In <i class="fas fa-sign-in-alt ms-2"></i>
