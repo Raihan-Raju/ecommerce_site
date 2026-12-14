@@ -17,7 +17,7 @@ class AdminAuth
      */
     public function handle(Request $request, Closure $next): Response
     {
-        if (Auth::check() && Auth::user()->role === 'admin') {
+        if(Auth::check() && in_array(Auth::user()->role, ['admin', 'super_admin'], true) && Auth::user()->status === 'active'){
             return $next($request);
         }
         return redirect('/')->with('error', 'You do not have admin access.');

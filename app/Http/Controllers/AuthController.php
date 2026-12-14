@@ -37,6 +37,8 @@ class AuthController extends Controller
             'email' => $validated['email'] ?? null,
             'password' => Hash::make($validated['password']),
             'role' => 'user',
+            'status' => 'active',
+            'must_change_password' => false,
         ]);
 
         Auth::login($user);
@@ -57,13 +59,37 @@ class AuthController extends Controller
 
         if (Auth::attempt($credentials)) {
 
-            $request->session()->regenerate();
+            $user = Auth::user();
 
-            if (Auth::user()->role === 'admin') {
-                return redirect()->route('admin.dashboard')
-                    ->with('success', 'Welcome Admin!');
+            // Block inactive accounts
+            if ($user->status !== 'active') {
+                Auth::logout();
+
+                return back()
+                    ->withErrors([
+                        'phone' => 'Your account is inactive. Please contact support.',
+                    ])
+                    ->onlyInput('phone');
             }
 
+            $request->session()->regenerate();
+
+            // Force temporary password users to change password
+            if ($user->must_change_password) {
+                return redirect()->route('password.change');
+            }
+
+            // Staff Dashboard Redirect
+            if (in_array($user->role, [
+                'super_admin',
+                'manager',
+                'salesperson',
+            ])) {
+                return redirect()->route('admin.dashboard')
+                    ->with('success', 'Welcome back!');
+            }
+
+            // Customer Redirect
             return redirect()->intended('/')
                 ->with('success', 'Logged in successfully!');
         }
@@ -129,6 +155,7 @@ class AuthController extends Controller
             function ($user, $password) {
                 $user->password = Hash::make($password);
                 $user->setRememberToken(Str::random(60));
+                $user->must_change_password = false;
                 $user->save();
             }
         );
