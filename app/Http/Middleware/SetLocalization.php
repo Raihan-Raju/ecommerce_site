@@ -18,9 +18,14 @@ class SetLocalization
      */
     public function handle(Request $request, Closure $next)
     {
-        if (Session::has('locale')) {
-            App::setLocale(Session::get('locale'));
+        $locale = Session::get('locale', 'en');
+
+        if (!in_array($locale, ['en', 'bn'])) {
+            $locale = 'en';
+            Session::put('locale', 'en');
         }
+
+        App::setLocale($locale);
 
         return $next($request);
     }

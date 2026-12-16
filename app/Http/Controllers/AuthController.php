@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\User;
+use App\Services\AuditLogService;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
@@ -40,6 +41,20 @@ class AuthController extends Controller
             'status' => 'active',
             'must_change_password' => false,
         ]);
+
+        AuditLogService::log(
+            'user.registered',
+            'user',
+            $user->id,
+            'New customer registered',
+            null,
+            [
+                'name' => $user->name,
+                'phone' => $user->phone,
+                'email' => $user->email,
+                'role' => $user->role,
+            ]
+        );
 
         Auth::login($user);
 
@@ -152,11 +167,24 @@ class AuthController extends Controller
                 'password_confirmation',
                 'token'
             ),
-            function ($user, $password) {
+            function ($user, $password) 
+            {
                 $user->password = Hash::make($password);
                 $user->setRememberToken(Str::random(60));
                 $user->must_change_password = false;
                 $user->save();
+
+                AuditLogService::log(
+                    'password.reset',
+                    'user',
+                    $user->id,
+                    'Password reset using email recovery',
+                    null,
+                    [
+                        'password_reset' => true,
+                        'must_change_password' => false,
+                    ]
+                );
             }
         );
 
@@ -169,6 +197,55 @@ class AuthController extends Controller
             'email' => __($status),
         ]);
     }
+
+
+    // Show Forced Password Change Form
+    public function showPasswordChange()
+    {
+        if (!Auth::user()->must_change_password) {
+            return redirect()->route('admin.dashboard');
+        }
+
+        return view('auth.change-password');
+    }
+
+    // Update Temporary Password
+    public function updatePassword(Request $request)
+    {
+        $request->validate([
+            'current_password' => ['required', 'string'],
+            'password' => ['required', 'string', 'min:8', 'confirmed'],
+        ]);
+
+        $user = Auth::user();
+
+        if (!Hash::check($request->current_password, $user->password)) {
+            return back()->withErrors([
+                'current_password' => 'Current password is incorrect.',
+            ]);
+        }
+
+        $user->password = $request->password;
+        $user->must_change_password = false;
+        $user->setRememberToken(Str::random(60));
+        $user->save();
+
+        AuditLogService::log(
+            'password.changed',
+            'user',
+            $user->id,
+            'Temporary password changed by user',
+            null,
+            [
+                'password_changed' => true,
+                'must_change_password' => false,
+            ]
+        );
+
+        return redirect()->route('admin.dashboard')
+            ->with('success', 'Password changed successfully.');
+    }
+
 
     // Logout
     public function logout(Request $request)

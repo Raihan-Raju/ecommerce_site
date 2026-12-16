@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\UserManagementController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\OrderController;
@@ -44,6 +45,17 @@ Route::middleware('guest')->group(function () {
 
 });
 
+// Forced Password Change Routes
+Route::middleware('auth')->group(function () {
+
+    Route::get('/change-password', [AuthController::class, 'showPasswordChange'])
+        ->name('password.change');
+
+    Route::post('/change-password', [AuthController::class, 'updatePassword'])
+        ->name('password.change.update');
+
+});
+
 // Logout Route
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
@@ -77,25 +89,75 @@ Route::middleware(['user'])->group(function () {
 
 });
 
+
 // Admin Protected Routes
-Route::middleware(['admin'])->prefix('admin')->name('admin.')->group(function () {
+Route::middleware(['admin'])->prefix('admin')->name('admin.')->group(function () 
+{
 
     // Dashboard
-    Route::get('/dashboard', [AdminController::class, 'dashboard'])->name('dashboard');
+    Route::get('/dashboard', [AdminController::class, 'dashboard'])
+        ->middleware('permission:dashboard.view')
+        ->name('dashboard');
 
+    // User Management
+    Route::get('/users', [UserManagementController::class, 'index'])
+        ->middleware('permission:users.view')
+        ->name('users');
+
+    Route::get('/users/{id}/edit', [UserManagementController::class, 'edit'])
+    ->middleware('permission:users.edit')
+    ->name('users.edit');
+
+    Route::put('/users/{id}', [UserManagementController::class, 'update'])
+    ->middleware('permission:users.edit')
+    ->name('users.update');
+    
+    Route::delete('/users/{id}', [UserManagementController::class, 'destroy'])
+    ->middleware('permission:users.delete')
+    ->name('users.destroy');
+
+    Route::post('/users', [UserManagementController::class, 'store'])
+        ->middleware('permission:users.create')
+        ->name('users.store');
+    
     // Categories
-    Route::get('/categories', [AdminController::class, 'manageCategories'])->name('categories');
-    Route::post('/categories', [AdminController::class, 'storeCategory'])->name('categories.store');
-    Route::delete('/categories/{id}', [AdminController::class, 'deleteCategory'])->name('categories.destroy');
+    Route::get('/categories', [AdminController::class, 'manageCategories'])
+        ->middleware('permission:categories.view')
+        ->name('categories');
+
+    Route::post('/categories', [AdminController::class, 'storeCategory'])
+        ->middleware('permission:categories.manage')
+        ->name('categories.store');
+
+    Route::delete('/categories/{id}', [AdminController::class, 'deleteCategory'])
+        ->middleware('permission:categories.manage')
+        ->name('categories.destroy');
 
     // Products
-    Route::get('/products', [AdminController::class, 'manageProducts'])->name('products');
-    Route::post('/products', [AdminController::class, 'storeProduct'])->name('products.store');
-    Route::put('/products/{id}', [AdminController::class, 'updateProduct'])->name('products.update');
-    Route::delete('/products/{id}', [AdminController::class, 'deleteProduct'])->name('products.destroy');
+    Route::get('/products', [AdminController::class, 'manageProducts'])
+        ->middleware('permission:products.view')
+        ->name('products');
+
+    Route::post('/products', [AdminController::class, 'storeProduct'])
+        ->middleware('permission:products.create')
+        ->name('products.store');
+
+    Route::put('/products/{id}', [AdminController::class, 'updateProduct'])
+        ->middleware('permission:products.edit')
+        ->name('products.update');
+
+    Route::delete('/products/{id}', [AdminController::class, 'deleteProduct'])
+        ->middleware('permission:products.delete')
+        ->name('products.destroy');
 
     // Orders
-    Route::get('/orders', [AdminController::class, 'viewOrders'])->name('orders');
-    Route::put('/orders/{id}/status', [AdminController::class, 'updateOrderStatus'])->name('orders.status');
+    Route::get('/orders', [AdminController::class, 'viewOrders'])
+        ->middleware('permission:orders.view')
+        ->name('orders');
+
+    Route::put('/orders/{id}/status', [AdminController::class, 'updateOrderStatus'])
+        ->middleware('permission:orders.process')
+        ->name('orders.status');
 
 });
+

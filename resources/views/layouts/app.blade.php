@@ -131,16 +131,18 @@
                         </a>
                     </li>
 
+                     
                     <!-- Language Switcher -->
                     <li class="nav-item dropdown ms-2 me-2">
 
                         <a class="nav-link dropdown-toggle" href="#"
                             id="languageDropdown"
                             role="button"
-                            data-bs-toggle="dropdown">
+                            data-bs-toggle="dropdown"
+                            aria-expanded="false">
 
                             <i class="fas fa-globe"></i>
-                            {{ strtoupper(app()->getLocale()) }}
+                            {{ app()->getLocale() === 'bn' ? 'বাংলা' : 'EN' }}
 
                         </a>
 
@@ -153,20 +155,8 @@
                             </li>
 
                             <li>
-                                <a class="dropdown-item py-2" href="{{ route('lang.switch', 'es') }}">
-                                    Español
-                                </a>
-                            </li>
-
-                            <li>
-                                <a class="dropdown-item py-2" href="{{ route('lang.switch', 'fr') }}">
-                                    Français
-                                </a>
-                            </li>
-
-                            <li>
-                                <a class="dropdown-item py-2" href="{{ route('lang.switch', 'hi') }}">
-                                    हिन्दी
+                                <a class="dropdown-item py-2" href="{{ route('lang.switch', 'bn') }}">
+                                    বাংলা
                                 </a>
                             </li>
 

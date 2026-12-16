@@ -10,7 +10,7 @@ class LanguageController extends Controller
 {
     public function switchLang($locale)
     {
-        if (in_array($locale, ['en', 'es', 'fr', 'hi'])) {
+        if (in_array($locale, ['bn', 'en'])) {
             Session::put('locale', $locale);
             App::setLocale($locale);
         }

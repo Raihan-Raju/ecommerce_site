@@ -21,17 +21,40 @@
                 <i class="fas fa-shield-alt text-warning"></i> Admin Panel
             </a>
             <ul class="navbar-nav px-3 d-flex flex-row gap-3">
-                <li class="nav-item dropdown">
-                    <a class="nav-link dropdown-toggle text-white" href="#" id="adminLanguageDropdown" role="button" data-bs-toggle="dropdown">
-                        <i class="fas fa-globe"></i> {{ strtoupper(app()->getLocale()) }}
+
+                <li class="nav-item dropdown ms-2 me-2">
+
+                    <a class="nav-link dropdown-toggle text-white"
+                    href="#"
+                    id="adminLanguageDropdown"
+                    role="button"
+                    data-bs-toggle="dropdown"
+                    aria-expanded="false">
+
+                        <i class="fas fa-globe"></i>
+                        {{ app()->getLocale() === 'bn' ? 'বাংলা' : 'EN' }}
+
                     </a>
-                    <ul class="dropdown-menu shadow border-0 dropdown-menu-end">
-                        <li><a class="dropdown-item py-2" href="{{ route('lang.switch', 'en') }}">English</a></li>
-                        <li><a class="dropdown-item py-2" href="{{ route('lang.switch', 'es') }}">Español</a></li>
-                        <li><a class="dropdown-item py-2" href="{{ route('lang.switch', 'fr') }}">Français</a></li>
-                        <li><a class="dropdown-item py-2" href="{{ route('lang.switch', 'hi') }}">हिन्दी</a></li>
+
+                    <ul class="dropdown-menu dropdown-menu-end shadow border-0 position-absolute">
+
+                        <li>
+                            <a class="dropdown-item py-2"
+                            href="{{ route('lang.switch', 'en') }}">
+                                English
+                            </a>
+                        </li>
+
+                        <li>
+                            <a class="dropdown-item py-2"
+                            href="{{ route('lang.switch', 'bn') }}">
+                                বাংলা
+                            </a>
+                        </li>
+
                     </ul>
                 </li>
+
                 <li class="nav-item">
                     <a class="nav-link text-white" href="{{ route('home') }}" target="_blank"><i class="fas fa-external-link-alt"></i> View Site</a>
                 </li>
@@ -71,6 +94,15 @@
                                 <i class="fas fa-shopping-bag fw-bold me-2"></i> Orders
                             </a>
                         </li>
+                        
+                        @if(Auth::check() && Auth::user()->hasPermission('users.view'))
+                        <li class="nav-item">
+                            <a class="nav-link {{ request()->routeIs('admin.users') ? 'active' : '' }}"
+                            href="{{ route('admin.users') }}">
+                                <i class="fas fa-users fw-bold me-2"></i> User Management
+                            </a>
+                        </li>
+                        @endif
                     </ul>
                 </div>
             </nav>
